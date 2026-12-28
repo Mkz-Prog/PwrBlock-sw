@@ -314,6 +314,14 @@ const scpi_command_t scpi_commands[] = {
      .pattern  = "BUS:I2C:READ?",
      .callback = SCPI_I2cReadQ,
      },
+    {
+     .pattern  = "BUS:I2C:FUNC",
+     .callback = SCPI_I2cFunc,
+     },
+    {
+     .pattern  = "BUS:I2C:FUNC?",
+     .callback = SCPI_I2cFuncQ,
+     },
 
     SCPI_CMD_LIST_END
 };

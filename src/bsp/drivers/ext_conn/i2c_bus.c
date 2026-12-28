@@ -28,6 +28,7 @@ typedef struct
     osSemaphoreId_t   ready_sem;
 
     I2cBusAddrWidth   width;
+    I2cBusFunction    func;
     bool              enabled;
     volatile bool     pending;
     volatile uint32_t errors;
@@ -68,6 +69,7 @@ void i2c_bus_reset(void)
 {
     bus.enabled = false;
     bus.width   = I2C_BUS_WIDTH_7BIT;
+    bus.func    = I2C_BUS_FUNC_DEFAULT;
 
     HAL_I2C_DeInit(&bus.handler);
 }
@@ -80,6 +82,11 @@ bool i2c_bus_state_get(void)
 I2cBusAddrWidth i2c_bus_addr_width_get(void)
 {
     return bus.width;
+}
+
+I2cBusFunction i2c_bus_func_get(void)
+{
+    return bus.func;
 }
 
 I2cBusStatus i2c_bus_state_set(bool enabled)
@@ -109,6 +116,41 @@ I2cBusStatus i2c_bus_addr_width_set(I2cBusAddrWidth width)
     bus.width = width;
 
     return i2c_bus_refresh();
+}
+
+I2cBusStatus i2c_bus_func_set(I2cBusFunction new_func)
+{
+    I2cBusFunction state = bus.func;
+    switch (state) {
+        case I2C_BUS_FUNC_DEFAULT:
+            switch (new_func) {
+                case I2C_BUS_FUNC_NULL: HAL_I2C_DeInit(&bus.handler); break;
+                default:
+                    // Faulty new bus function!
+                    return I2C_BUS_ERR_FUNC;
+            }
+        case I2C_BUS_FUNC_GPIO:
+            switch (new_func) {
+                // case I2C_BUS_FUNC_NULL: HAL_GPIO_DeInit(/* sda and scl pins */); break;
+                default:
+                    // Faulty new bus function!
+                    return I2C_BUS_ERR_FUNC;
+            }
+        case I2C_BUS_FUNC_NULL:
+            switch (new_func) {
+                case I2C_BUS_FUNC_DEFAULT:
+                    i2c_bus_init();
+                    break;
+                case I2C_BUS_FUNC_GPIO:
+                    // i2c_bus_gpio_init();
+                    break;
+                default:
+                    break;
+            }
+    }
+
+    bus.func = new_func;
+    return I2C_BUS_OK;
 }
 
 I2cBusStatus i2c_bus_write(uint32_t addr, const uint8_t* data, uint32_t len)

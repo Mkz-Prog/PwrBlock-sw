@@ -28,6 +28,7 @@ typedef enum
     I2C_BUS_ERR_BUS,       // Arbitration lost, bus error or overrun
     I2C_BUS_ERR_DISABLED,  // The bus is disabled
     I2C_BUS_ERR_PARAM,     // Address or length out of range
+    I2C_BUS_ERR_FUNC,      // Faulty new bus function or unsuccessful transition
 } I2cBusStatus;
 
 /// Width of the slave address
@@ -36,6 +37,13 @@ typedef enum
     I2C_BUS_WIDTH_7BIT  = 7,
     I2C_BUS_WIDTH_10BIT = 10,
 } I2cBusAddrWidth;
+
+typedef enum
+{
+    I2C_BUS_FUNC_DEFAULT,
+    I2C_BUS_FUNC_GPIO,
+    I2C_BUS_FUNC_NULL,
+} I2cBusFunction;
 
 /**
  * @brief Init the I2C bus of the external connector.
@@ -79,6 +87,21 @@ I2cBusStatus i2c_bus_addr_width_set(I2cBusAddrWidth width);
  * @return I2cBusAddrWidth Current width.
  */
 I2cBusAddrWidth i2c_bus_addr_width_get(void);
+
+/**
+ * @brief Set a function for the i2c bus.
+ *
+ * @param func Function to apply.
+ * @return I2cBusStatus I2C_BUS_ERR_BUS if the peripheral setup failed.
+ */
+I2cBusStatus i2c_bus_func_set(I2cBusFunction func);
+
+/**
+ * @brief Get current function of i2c bus.
+ *
+ * @return I2cBusFunction Current function.
+ */
+I2cBusFunction i2c_bus_func_get(void);
 
 /**
  * @brief Write data to a slave: START, address + W, data, STOP.

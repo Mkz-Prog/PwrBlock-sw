@@ -58,3 +58,15 @@ scpi_result_t SCPI_I2cWrite(scpi_t* context);
  * @brief Read 1 to 32 bytes from the slave, reply follows FORMat[:DATA].
  */
 scpi_result_t SCPI_I2cReadQ(scpi_t* context);
+
+/**
+ * BUS:I2C:FUNC {<Function>}
+ * @brief Set function for the I2C bus' pins. Default is Null.
+ */
+scpi_result_t SCPI_I2cFunc(scpi_t* context);
+
+/**
+ * BUS:I2C:FUNC?
+ * @brief Name of current function of I2C bus.
+ */
+scpi_result_t SCPI_I2cFuncQ(scpi_t* context);

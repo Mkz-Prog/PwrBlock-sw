@@ -80,6 +80,10 @@ static scpi_bool_t i2c_enabled_check(scpi_t* context)
         return FALSE;
     }
 
+    if (i2c_bus_func_get() != I2C_BUS_FUNC_DEFAULT){
+        SCPI_ErrorPush(context, int16_t err)
+    }
+
     return TRUE;
 }
 
@@ -216,5 +220,30 @@ scpi_result_t SCPI_I2cReadQ(scpi_t* context)
     }
 
     bus_data_result(context, rx_buffer, count);
+    return SCPI_RES_OK;
+}
+
+scpi_result_t SCPI_I2cFunc(scpi_t* context) {
+    I2cBusFunction func;
+    return i2c_status_result(context, i2c_bus_func_set(func));
+}
+
+scpi_result_t SCPI_I2cFuncQ(scpi_t* context) {
+
+    I2cBusFunction func = i2c_bus_func_get();
+    char* name;
+    switch (func) {
+        case I2C_BUS_FUNC_DEFAULT:
+            name = "I2C";
+            break;
+        case I2C_BUS_FUNC_GPIO:
+            name = "GPIO";
+            break;
+        case I2C_BUS_FUNC_NULL:
+            name = "Reset";
+            break;
+    }
+
+    SCPI_ResultCharacters(context, name, strlen(name));
     return SCPI_RES_OK;
 }

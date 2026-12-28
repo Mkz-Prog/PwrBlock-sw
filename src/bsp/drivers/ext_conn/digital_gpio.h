@@ -21,7 +21,15 @@
 
 /// Number of GPIO pins IO1 - IO7 exposed on the external connector. Pin <n>
 /// of the DIGital subsystem corresponds to the IO<n> label on the connector.
-#define DIGITAL_PIN_COUNT 7
+#define DIGITAL_PIN_COUNT 9
+#define GENUINE_DIGITAL_PIN_COUNT 7
+
+typedef enum
+{
+    PIN_FUNCTION_UNAVAILABLE = 0,
+    PIN_FUNCTION_GPIO,
+    PIN_FUNCTION_I2C,
+} PinFunction;
 
 typedef enum
 {
@@ -60,6 +68,21 @@ void digital_gpio_init(void);
  * driver and a stored output level of 0.
  */
 void digital_gpio_reset(void);
+
+/**
+ * @brief Count pins which function is GPIO.
+ *
+ * @return uint32_t Current number of available pins.
+ */
+uint32_t digital_gpio_count(void);
+
+/**
+ * @brief Get a function of a pin.
+ *
+ * @param pin Pin number, 1 to DIGITAL_PIN_COUNT.
+ * @return PinFunction Current function of the pin.
+ */
+PinFunction digital_gpio_function_get(uint32_t pin);
 
 /**
  * @brief Set up direction of a pin.

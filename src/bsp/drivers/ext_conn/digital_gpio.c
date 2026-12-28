@@ -27,6 +27,7 @@ typedef struct
 
 typedef struct
 {
+    PinFunction      function;
     DigitalDirection direction;
     DigitalMode      mode;
     DigitalPull      pull;
@@ -42,12 +43,14 @@ static const DigitalPinHw PIN_HW[DIGITAL_PIN_COUNT] = {
     {GPIOC, GPIO_PIN_6 }, // IO5
     {GPIOC, GPIO_PIN_7 }, // IO6
     {GPIOC, GPIO_PIN_13}, // IO7
+    {GPIOB, GPIO_PIN_4 }, // I2C2 SDA
+    {GPIOA, GPIO_PIN_7 }, // I2C2 SCL
 };
 
 static DigitalPinCfg pin_cfg[DIGITAL_PIN_COUNT];
 
 // Private function prototypes
-static bool digital_pin_index(uint32_t pin, uint32_t* index);
+static bool digital_pin_index_available(uint32_t pin, uint32_t* index);
 static void digital_pin_drive(uint32_t index, bool level);
 static void digital_pin_apply(uint32_t index);
 
@@ -66,15 +69,29 @@ void digital_gpio_reset(void)
         pin_cfg[index].mode      = DIGITAL_MODE_PUSHPULL;
         pin_cfg[index].pull      = DIGITAL_PULL_NONE;
         pin_cfg[index].level     = false;
+        pin_cfg[index].function  = index < GENUINE_DIGITAL_PIN_COUNT ? PIN_FUNCTION_GPIO : PIN_FUNCTION_UNAVAILABLE;
 
         digital_pin_apply(index);
     }
 }
 
+uint32_t digital_gpio_count(void) {
+    uint32_t extra = 0;
+    for (uint32_t index = GENUINE_DIGITAL_PIN_COUNT; index < DIGITAL_PIN_COUNT; index++) {
+        extra += pin_cfg[index].function == PIN_FUNCTION_GPIO;
+    }
+    return GENUINE_DIGITAL_PIN_COUNT + extra;
+}
+
+PinFunction digital_gpio_function_get(uint32_t pin) {
+    uint32_t index = pin - 1;
+    return pin_cfg[index].function;
+}
+
 void digital_gpio_direction_set(uint32_t pin, DigitalDirection direction)
 {
     uint32_t index = 0;
-    if (!digital_pin_index(pin, &index)) {
+    if (!digital_pin_index_available(pin, &index)) {
         return;
     }
 
@@ -85,7 +102,7 @@ void digital_gpio_direction_set(uint32_t pin, DigitalDirection direction)
 DigitalDirection digital_gpio_direction_get(uint32_t pin)
 {
     uint32_t index = 0;
-    if (!digital_pin_index(pin, &index)) {
+    if (!digital_pin_index_available(pin, &index)) {
         return DIGITAL_DIRECTION_INPUT;
     }
 
@@ -95,7 +112,7 @@ DigitalDirection digital_gpio_direction_get(uint32_t pin)
 void digital_gpio_mode_set(uint32_t pin, DigitalMode mode)
 {
     uint32_t index = 0;
-    if (!digital_pin_index(pin, &index)) {
+    if (!digital_pin_index_available(pin, &index)) {
         return;
     }
 
@@ -106,7 +123,7 @@ void digital_gpio_mode_set(uint32_t pin, DigitalMode mode)
 DigitalMode digital_gpio_mode_get(uint32_t pin)
 {
     uint32_t index = 0;
-    if (!digital_pin_index(pin, &index)) {
+    if (!digital_pin_index_available(pin, &index)) {
         return DIGITAL_MODE_PUSHPULL;
     }
 
@@ -116,7 +133,7 @@ DigitalMode digital_gpio_mode_get(uint32_t pin)
 void digital_gpio_pull_set(uint32_t pin, DigitalPull pull)
 {
     uint32_t index = 0;
-    if (!digital_pin_index(pin, &index)) {
+    if (!digital_pin_index_available(pin, &index)) {
         return;
     }
 
@@ -127,7 +144,7 @@ void digital_gpio_pull_set(uint32_t pin, DigitalPull pull)
 DigitalPull digital_gpio_pull_get(uint32_t pin)
 {
     uint32_t index = 0;
-    if (!digital_pin_index(pin, &index)) {
+    if (!digital_pin_index_available(pin, &index)) {
         return DIGITAL_PULL_NONE;
     }
 
@@ -137,7 +154,7 @@ DigitalPull digital_gpio_pull_get(uint32_t pin)
 void digital_gpio_level_set(uint32_t pin, bool level)
 {
     uint32_t index = 0;
-    if (!digital_pin_index(pin, &index)) {
+    if (!digital_pin_index_available(pin, &index)) {
         return;
     }
 
@@ -148,7 +165,7 @@ void digital_gpio_level_set(uint32_t pin, bool level)
 bool digital_gpio_level_get(uint32_t pin)
 {
     uint32_t index = 0;
-    if (!digital_pin_index(pin, &index)) {
+    if (!digital_pin_index_available(pin, &index)) {
         return false;
     }
 
@@ -163,13 +180,19 @@ bool digital_gpio_level_get(uint32_t pin)
  * @param index Index of the pin, pin number - 1.
  * @return bool false if the pin number is out of range.
  */
-static bool digital_pin_index(uint32_t pin, uint32_t* index)
+static bool digital_pin_index_available(uint32_t pin, uint32_t* index)
 {
     if (pin < 1 || pin > DIGITAL_PIN_COUNT) {
         return false;
     }
 
-    *index = pin - 1;
+    uint32_t ind = pin - 1;
+
+    if (pin_cfg[ind].function != PIN_FUNCTION_GPIO) {
+        return false;
+    }
+
+    *index = ind;
     return true;
 }
 

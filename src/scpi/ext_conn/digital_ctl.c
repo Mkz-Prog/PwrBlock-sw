@@ -24,6 +24,7 @@
 typedef enum
 {
     DIGITAL_FUNCTION_GPIO = 0,
+    DIGITAL_FUNCTION_I2C,
 } DigitalFunction;
 
 // Parameter patterns, used to decode an enumerated value of a command
@@ -47,7 +48,7 @@ static const scpi_choice_def_t PULL_CHOICES[] = {
 };
 
 // Short forms of the enumerated values, used to answer a query
-static const char* const FUNCTION_NAMES[]  = {"GPIO"};
+static const char* const FUNCTION_NAMES[]  = {"UNAVAILABLE","GPIO", "I2C"};
 static const char* const DIRECTION_NAMES[] = {"INP", "OUTP"};
 static const char* const MODE_NAMES[]      = {"PUSH", "ODR"};
 static const char* const PULL_NAMES[]      = {"NONE", "UP", "DOWN"};
@@ -64,6 +65,13 @@ static scpi_bool_t digital_pin_choice_decode(
     int32_t*                 value
 );
 
+scpi_result_t SCPI_DigitalCountQ(scpi_t* context)
+{
+
+    SCPI_ResultUInt32(context, digital_gpio_count());
+    return SCPI_RES_OK;
+}
+
 scpi_result_t SCPI_DigitalPinFunctionQ(scpi_t* context)
 {
     int32_t pin = 0;
@@ -71,13 +79,9 @@ scpi_result_t SCPI_DigitalPinFunctionQ(scpi_t* context)
         return SCPI_RES_ERR;
     }
 
-    digital_name_result(context, FUNCTION_NAMES, DIGITAL_FUNCTION_GPIO);
-    return SCPI_RES_OK;
-}
+    PinFunction func  = digital_gpio_function_get(pin);
 
-scpi_result_t SCPI_DigitalCountQ(scpi_t* context)
-{
-    SCPI_ResultUInt32(context, DIGITAL_PIN_COUNT);
+    digital_name_result(context, FUNCTION_NAMES, (int32_t)func);
     return SCPI_RES_OK;
 }
 
